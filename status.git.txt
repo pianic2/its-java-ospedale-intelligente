@@ -1,0 +1,1950 @@
+On branch main
+Your branch is based on 'origin/main', but the upstream is gone.
+  (use "git branch --unset-upstream" to fixup)
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   src/main/java/com/pianic/hospital/application/shared/commands/CheckInStaffCommand.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/commands/CheckOutStaffCommand.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/execution/AssignBedUseCase.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/execution/CheckInOutStaffUseCase.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/result/AssignBedResult.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/result/CheckInStaffResult.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/result/CheckOutStaffResult.java
+	new file:   src/main/java/com/pianic/hospital/application/shared/result/ErrorResult.java
+	new file:   src/main/java/com/pianic/hospital/application/triage/commands/TriageCommand.java
+	new file:   src/main/java/com/pianic/hospital/application/triage/execution/TriageUseCase.java
+	new file:   src/main/java/com/pianic/hospital/application/triage/result/TriageResult.java
+	new file:   src/main/java/com/pianic/hospital/domains/appointments/model/Appointment.java
+	new file:   src/main/java/com/pianic/hospital/domains/patients/model/Patient.java
+	new file:   src/main/java/com/pianic/hospital/domains/patients/valueobject/TriageLevel.java
+	new file:   src/main/java/com/pianic/hospital/domains/persons/model/Person.java
+	new file:   src/main/java/com/pianic/hospital/domains/pharmacy/model/Dosage.java
+	new file:   src/main/java/com/pianic/hospital/domains/pharmacy/model/Drug.java
+	new file:   src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DosageMisure.java
+	new file:   src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DrugMisureUnit.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/model/Administrative.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/model/Doctor.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/model/HSWorker.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/model/Nurse.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/model/StaffMember.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/valueobject/DoctorSpecialization.java
+	new file:   src/main/java/com/pianic/hospital/domains/staff/valueobject/StaffRole.java
+	new file:   src/main/java/com/pianic/hospital/domains/therapy/model/DrugPrescriptionElement.java
+	new file:   src/main/java/com/pianic/hospital/domains/therapy/model/Prescription.java
+	new file:   src/main/java/com/pianic/hospital/domains/therapy/model/PrescriptionElement.java
+	new file:   src/main/java/com/pianic/hospital/domains/therapy/model/Therapy.java
+	new file:   src/main/java/com/pianic/hospital/domains/wards/model/Bed.java
+	new file:   src/main/java/com/pianic/hospital/domains/wards/model/BedAssignment.java
+	new file:   src/main/java/com/pianic/hospital/domains/wards/model/Ward.java
+	new file:   src/main/java/com/pianic/hospital/infrastructure/collections/appointments/AppointmentIndex.java
+	new file:   src/main/java/com/pianic/hospital/infrastructure/collections/patients/PatienIndex.java
+	new file:   src/main/java/com/pianic/hospital/infrastructure/collections/staff/ActiveStaffRegistry.java
+	new file:   src/main/java/com/pianic/hospital/infrastructure/collections/triage/TriagePriorityQueue.java
+	new file:   src/main/java/com/pianic/hospital/infrastructure/collections/wards/WardOccupancyRegistry.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/AppointmentId.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/DrugId.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/Id.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/PatientId.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/StaffMemberId.java
+	new file:   src/main/java/com/pianic/hospital/shared/ids/WardId.java
+	new file:   src/main/java/com/pianic/hospital/shared/statuscodes/StatusCode.java
+	new file:   status.git.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   status.git.txt
+
+diff --git a/src/main/java/com/pianic/hospital/application/shared/commands/CheckInStaffCommand.java b/src/main/java/com/pianic/hospital/application/shared/commands/CheckInStaffCommand.java
+new file mode 100644
+index 0000000..17e3c19
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/commands/CheckInStaffCommand.java
+@@ -0,0 +1,11 @@
++package com.pianic.hospital.application.shared.commands;
++
++import com.pianic.hospital.shared.ids.StaffMemberId;
++
++/**
++ * Command per eseguire il check-in di un membro dello staff all'interno dell'ospedale.
++ * Contiene l'ID del membro dello staff da registrare.
++ */
++public record CheckInStaffCommand(
++        StaffMemberId staffId
++) {}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/application/shared/commands/CheckOutStaffCommand.java b/src/main/java/com/pianic/hospital/application/shared/commands/CheckOutStaffCommand.java
+new file mode 100644
+index 0000000..7e1b2a8
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/commands/CheckOutStaffCommand.java
+@@ -0,0 +1,9 @@
++package com.pianic.hospital.application.shared.commands;
++
++import com.pianic.hospital.shared.ids.StaffMemberId;
++
++public record CheckOutStaffCommand(
++        StaffMemberId staffId
++) {
++
++}
+diff --git a/src/main/java/com/pianic/hospital/application/shared/execution/AssignBedUseCase.java b/src/main/java/com/pianic/hospital/application/shared/execution/AssignBedUseCase.java
+new file mode 100644
+index 0000000..c3c14c7
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/execution/AssignBedUseCase.java
+@@ -0,0 +1,11 @@
++package com.pianic.hospital.application.shared.execution;
++
++import com.pianic.hospital.infrastructure.collections.wards.WardOccupancyRegistry;
++
++public class AssignBedUseCase {
++    private final WardOccupancyRegistry registry;
++
++    public AssignBedUseCase(WardOccupancyRegistry registry) {
++        this.registry = registry;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/application/shared/execution/CheckInOutStaffUseCase.java b/src/main/java/com/pianic/hospital/application/shared/execution/CheckInOutStaffUseCase.java
+new file mode 100644
+index 0000000..7193cb4
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/execution/CheckInOutStaffUseCase.java
+@@ -0,0 +1,50 @@
++package com.pianic.hospital.application.shared.execution;
++
++import com.pianic.hospital.application.shared.commands.CheckInStaffCommand;
++import com.pianic.hospital.application.shared.commands.CheckOutStaffCommand;
++import com.pianic.hospital.application.shared.result.CheckInStaffResult;
++import com.pianic.hospital.application.shared.result.CheckOutStaffResult;
++import com.pianic.hospital.application.shared.result.ErrorResult;
++import com.pianic.hospital.domains.staff.model.StaffMember;
++import com.pianic.hospital.infrastructure.collections.staff.ActiveStaffRegistry;
++import com.pianic.hospital.shared.statuscodes.StatusCode;
++
++/**
++ * Use case per gestire il check-in o il check-out dei membri dello staff all'interno
++ * dell'ospedale.
++ * Questo use case si occupa di registrare l'uscita di un membro dello staff e
++ * di aggiornarne lo stato all'interno del sistema.
++ */
++public class CheckInOutStaffUseCase {
++
++    private final ActiveStaffRegistry registry;
++
++    // Constructor
++
++    public CheckInOutStaffUseCase(ActiveStaffRegistry registry) {
++        this.registry = registry;
++    }
++
++    // Public API
++    public CheckInStaffResult execute(CheckInStaffCommand command) {
++        // Logic to retrieve staff member by ID and perform check-out
++        StaffMember staffMember = registry.findStaffMemberById(command.staffId());
++        if (staffMember == null) {
++            return new CheckInStaffResult(staffMember, StatusCode.STAFF_MEMBER_NOT_FOUND);
++        }
++        registry.checkIn(staffMember);
++
++        return new CheckInStaffResult(staffMember, StatusCode.SUCCESS);
++    }
++
++    public CheckOutStaffResult execute(CheckOutStaffCommand command) {
++        // Logic to retrieve staff member by ID and perform check-out
++        StaffMember staffMember = registry.findStaffMemberById(command.staffId());
++        if (staffMember == null) {
++            return new CheckOutStaffResult(staffMember, StatusCode.STAFF_MEMBER_NOT_FOUND);
++        }
++        registry.checkOut(staffMember);
++
++        return new CheckOutStaffResult(staffMember, StatusCode.SUCCESS);
++    }
++}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/application/shared/result/AssignBedResult.java b/src/main/java/com/pianic/hospital/application/shared/result/AssignBedResult.java
+new file mode 100644
+index 0000000..30ee56f
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/result/AssignBedResult.java
+@@ -0,0 +1,12 @@
++package com.pianic.hospital.application.shared.result;
++
++import com.pianic.hospital.shared.ids.WardId;
++import com.pianic.hospital.shared.statuscodes.StatusCode;
++
++public record AssignBedResult(
++    WardId wardId,
++    int bedNumber,
++
++    StatusCode status
++) {
++}
+diff --git a/src/main/java/com/pianic/hospital/application/shared/result/CheckInStaffResult.java b/src/main/java/com/pianic/hospital/application/shared/result/CheckInStaffResult.java
+new file mode 100644
+index 0000000..8927ca7
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/result/CheckInStaffResult.java
+@@ -0,0 +1,25 @@
++package com.pianic.hospital.application.shared.result;
++
++import com.pianic.hospital.domains.staff.model.StaffMember;
++import com.pianic.hospital.shared.statuscodes.StatusCode;
++
++/**
++ * Result del check-in di un membro dello staff all'interno dell'ospedale.
++ * Contiene il membro dello staff registrato e lo stato dell'operazione.
++ */
++public record CheckInStaffResult(
++    StaffMember staffMember,
++    StatusCode status
++) {
++    public StatusCode status() {
++        return status;
++    }
++
++    public int code() {
++        return status.getCode();
++    }
++
++    public String message() {
++        return status.getMessage();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/application/shared/result/CheckOutStaffResult.java b/src/main/java/com/pianic/hospital/application/shared/result/CheckOutStaffResult.java
+new file mode 100644
+index 0000000..fb3e290
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/result/CheckOutStaffResult.java
+@@ -0,0 +1,25 @@
++package com.pianic.hospital.application.shared.result;
++
++import com.pianic.hospital.domains.staff.model.StaffMember;
++import com.pianic.hospital.shared.statuscodes.StatusCode;
++
++/**
++ * Result del check-out di un membro dello staff all'interno dell'ospedale.
++ * Contiene il membro dello staff registrato e lo stato dell'operazione.
++ */
++public record CheckOutStaffResult(
++    StaffMember staffMember,
++    StatusCode status
++) {
++    public StatusCode status() {
++        return status;
++    }
++
++    public int code() {
++        return status.getCode();
++    }
++
++    public String message() {
++        return status.getMessage();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/application/shared/result/ErrorResult.java b/src/main/java/com/pianic/hospital/application/shared/result/ErrorResult.java
+new file mode 100644
+index 0000000..9d297a8
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/shared/result/ErrorResult.java
+@@ -0,0 +1,23 @@
++package com.pianic.hospital.application.shared.result;
++
++import com.pianic.hospital.shared.statuscodes.StatusCode;
++
++/**
++ * Result di un'operazione che ha generato un errore all'interno dell'ospedale.
++ * Contiene lo stato dell'operazione.
++ */
++public record ErrorResult(
++    StatusCode status
++) {
++    public StatusCode status() {
++        return status;
++    }
++
++    public int code() {
++        return status.getCode();
++    }
++
++    public String message() {
++        return status.getMessage();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/application/triage/commands/TriageCommand.java b/src/main/java/com/pianic/hospital/application/triage/commands/TriageCommand.java
+new file mode 100644
+index 0000000..a0eb1ea
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/triage/commands/TriageCommand.java
+@@ -0,0 +1,14 @@
++package com.pianic.hospital.application.triage.commands;
++
++import com.pianic.hospital.shared.ids.PatientId;
++
++/**
++ * Command per eseguire il triage di un paziente all'interno dell'ospedale.
++ * Contiene i sintomi del paziente da valutare.
++ */
++public record TriageCommand(
++    PatientId patientId,
++    String symptoms
++) {
++    
++}
+diff --git a/src/main/java/com/pianic/hospital/application/triage/execution/TriageUseCase.java b/src/main/java/com/pianic/hospital/application/triage/execution/TriageUseCase.java
+new file mode 100644
+index 0000000..c22e8e1
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/triage/execution/TriageUseCase.java
+@@ -0,0 +1,28 @@
++package com.pianic.hospital.application.triage.execution;
++
++import com.pianic.hospital.application.triage.commands.TriageCommand;
++import com.pianic.hospital.domains.patients.model.Patient;
++import com.pianic.hospital.infrastructure.collections.triage.TriagePriorityQueue;
++import com.pianic.hospital.shared.ids.PatientId;
++
++/**
++ * Caso d'uso per la gestione del triage dei pazienti in ingresso all'ospedale.
++ * Questo caso d'uso si occupa di valutare la gravità dei pazienti e assegnare
++ * loro una priorità per il trattamento, in base a criteri medici predefiniti.
++ */
++public class TriageUseCase {
++    private final TriagePriorityQueue queue;
++    
++    public TriageUseCase(TriagePriorityQueue queue) {
++        this.queue = queue;
++    }
++
++    public void execute(TriageCommand command) {
++        // 1. Recupero del paziente
++        // 2. Valutazione del paziente e assegnazione del livello di triage
++        // 3. Inserimento del paziente nella coda di triage
++        // 4. Gestione dei pazienti in base alla priorità di triage
++        // 5. Aggiornamento dello stato del paziente e comunicazione con il personale medico
++        // 6. Monitoraggio continuo dei pazienti in triage e aggiornamento delle priorità se necessario
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/application/triage/result/TriageResult.java b/src/main/java/com/pianic/hospital/application/triage/result/TriageResult.java
+new file mode 100644
+index 0000000..d2e59b5
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/application/triage/result/TriageResult.java
+@@ -0,0 +1,5 @@
++package com.pianic.hospital.application.triage.result;
++
++public record TriageResult {
++    
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/appointments/model/Appointment.java b/src/main/java/com/pianic/hospital/domains/appointments/model/Appointment.java
+new file mode 100644
+index 0000000..e34d1f3
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/appointments/model/Appointment.java
+@@ -0,0 +1,111 @@
++package com.pianic.hospital.domains.appointments.model;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++import com.pianic.hospital.domains.staff.model.StaffMember;
++import com.pianic.hospital.domains.therapy.model.Therapy;
++import com.pianic.hospital.shared.ids.AppointmentId;
++import com.pianic.hospital.shared.ids.PatientId;
++
++import java.util.Objects;
++import java.time.LocalDateTime;
++
++/**
++ * Rappresenta un appuntamento all'interno del dominio ospedaliero.
++ * 
++ * Un appuntamento è associato a un paziente, a un professionista sanitario e a
++ * una terapia specifica. Include informazioni sul tipo di appuntamento e
++ * eventuali note aggiuntive.
++ */
++public class Appointment {
++    /**
++     * Tipo di appuntamento.
++     */
++    public enum AppointmentType {
++        CONSULTATION,
++        SURGERY,
++        THERAPY_SESSION,
++        DIAGNOSTIC_TEST
++    }
++
++    private final AppointmentId id;
++
++    private final Patient patient;
++    private final StaffMember healthcareProfessional;
++    private final Therapy therapy;
++
++    private final AppointmentType type;
++    private final String notes; // Massimo 1000 caratteri
++
++    private LocalDateTime scheduledAt;
++
++    public Appointment(Patient patient, StaffMember healthcareProfessional, Therapy therapy, AppointmentType type,
++            String notes, LocalDateTime scheduledAt) {
++        validate(patient, healthcareProfessional, therapy, type, notes, scheduledAt);
++
++        this.id = new AppointmentId();
++        this.patient = patient;
++        this.healthcareProfessional = healthcareProfessional;
++        this.therapy = therapy;
++        this.type = type;
++        this.notes = notes;
++        this.scheduledAt = scheduledAt;
++    }
++
++    /**
++     * Valida i dati dell'appuntamento al momento della creazione.
++     * @param patient non null, deve essere un paziente esistente
++     * @param healthcareProfessional non null, deve essere un membro dello staff esistente
++     * @param therapy non null, deve essere una terapia esistente
++     * @param type non null, deve essere uno dei valori definiti in AppointmentType
++     * @param notes può essere null, ma se presente non può superare i 1000 caratteri
++     * @param scheduledAt non null, deve essere una data e ora futura
++     */
++    private void validate(Patient patient, StaffMember healthcareProfessional, Therapy therapy, AppointmentType type,
++            String notes, LocalDateTime scheduledAt) {
++        Objects.requireNonNull(patient, "Il paziente deve essere specificato");
++        Objects.requireNonNull(healthcareProfessional, "Il professionista sanitario deve essere specificato");
++        Objects.requireNonNull(therapy, "La terapia deve essere specificata");
++        Objects.requireNonNull(type, "Il tipo di appuntamento deve essere specificato");
++        Objects.requireNonNull(scheduledAt, "La data e ora dell'appuntamento devono essere specificate");
++
++        if (notes != null && notes.length() > 1000) {
++            throw new IllegalArgumentException("Le note non possono superare i 1000 caratteri");
++        }
++        if (scheduledAt.isBefore(LocalDateTime.now().plus(1, java.time.temporal.ChronoUnit.DAYS))) {
++            throw new IllegalArgumentException("La data e ora dell'appuntamento devono essere nel futuro");
++        }
++    }
++
++    // Getters
++    public AppointmentId getId() {
++        return id;
++    }
++
++    public Patient getPatient() {
++        return patient;
++    }
++
++    public PatientId getPatientId() {
++        return patient.getId();
++    }
++
++    public StaffMember getHealthcareProfessional() {
++        return healthcareProfessional;
++    }
++
++    public Therapy getTherapy() {
++        return therapy;
++    }
++
++    public AppointmentType getType() {
++        return type;
++    }
++
++    public String getNotes() {
++        return notes;
++    }
++
++    public LocalDateTime getScheduledAt() {
++        return scheduledAt;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/patients/model/Patient.java b/src/main/java/com/pianic/hospital/domains/patients/model/Patient.java
+new file mode 100644
+index 0000000..0b7c34b
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/patients/model/Patient.java
+@@ -0,0 +1,73 @@
++package com.pianic.hospital.domains.patients.model;
++
++import java.time.LocalDate;
++import java.util.List;
++import java.util.Objects;
++
++import com.pianic.hospital.domains.patients.valueobject.TriageLevel;
++import com.pianic.hospital.domains.persons.model.Person;
++import com.pianic.hospital.domains.therapy.model.Therapy;
++import com.pianic.hospital.shared.ids.PatientId;
++
++/**
++ * Represents a patient within the hospital domain.
++ *
++ * A patient can:
++ * - receive medical therapies
++ * - be assigned to hospital wards
++ * - receive triage prioritization
++ *
++ * This entity encapsulates mutable clinical state
++ * and enforces core hospital invariants.
++ */
++
++public class Patient extends Person<PatientId> {
++
++    private TriageLevel triageLevel;
++
++    private final List<Therapy> terapies;
++
++    // Constructor
++
++    public Patient(String firstName, String lastName, LocalDate birthDate) {
++        super(firstName, lastName, birthDate);
++
++        this.setId(new PatientId());
++
++        this.triageLevel = TriageLevel.NOT_ASSIGNED;
++
++        this.terapies = new java.util.ArrayList<>();
++    }
++
++    // Validate data
++
++    // Getters
++
++    public TriageLevel getTriageLevel() {
++        return triageLevel;
++    }
++
++    public List<Therapy> getTerapies() {
++
++        return List.copyOf(terapies);
++    }
++
++    public boolean isHigherPriorityThan(TriageLevel other) {
++        return this.triageLevel.getPriority() < other.getPriority();
++    }
++    // Setter
++
++    public void assignTriageLevel(TriageLevel triageLevel) {
++        Objects.requireNonNull(triageLevel, "Il livello di triage deve essere valido");
++        this.triageLevel = triageLevel;
++    }
++
++    /**
++     * Aggiunge una prescrizione al paziente.
++     * @param terapy la terapia da aggiungere
++     */
++    public void addTerapy(Therapy terapy) {
++        Objects.requireNonNull(terapy, "La terapia deve essere valida");
++        this.terapies.add(terapy);
++    }
++}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/domains/patients/valueobject/TriageLevel.java b/src/main/java/com/pianic/hospital/domains/patients/valueobject/TriageLevel.java
+new file mode 100644
+index 0000000..efdd94c
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/patients/valueobject/TriageLevel.java
+@@ -0,0 +1,21 @@
++package com.pianic.hospital.domains.patients.valueobject;
++
++public enum TriageLevel {
++    RED(1),
++    ORANGE(2),
++    YELLOW(3),
++    GREEN(4),
++    BLUE(5),
++    NOT_ASSIGNED(6);
++    ;
++
++    private final int priority;
++
++    TriageLevel(int priority) {
++        this.priority = priority;
++    }
++
++    public int getPriority() {
++        return priority;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/persons/model/Person.java b/src/main/java/com/pianic/hospital/domains/persons/model/Person.java
+new file mode 100644
+index 0000000..6080051
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/persons/model/Person.java
+@@ -0,0 +1,102 @@
++package com.pianic.hospital.domains.persons.model;
++
++import java.util.Objects;
++
++import com.pianic.hospital.shared.ids.Id;
++
++import java.time.LocalDate;
++
++public abstract class Person<T extends Id> {
++
++    private T id;
++
++    private final String firstName; // non null, non vuoto
++    private final String lastName; // non null, non vuoto
++
++    private final LocalDate birthDate; // non null, non futura
++
++    private final LocalDate createdAt = LocalDate.now();
++    private LocalDate updatedAt;
++
++    // Constructor
++
++    public Person(String firstName, String lastName, LocalDate birthDate) {
++        validate(firstName, lastName, birthDate);
++        
++        this.id = null;
++        
++        this.firstName = firstName;
++        this.lastName = lastName;
++        this.birthDate = birthDate;
++
++        this.updatedAt = this.createdAt;
++    }
++
++    // Validation
++
++    private void validate(String firstName, String lastName, LocalDate birthDate) {
++        Objects.requireNonNull(firstName, "Il nome non può essere null");
++        Objects.requireNonNull(lastName, "Il cognome non può essere null");
++        Objects.requireNonNull(birthDate, "La data di nascita non può essere null");
++
++        if (firstName.isBlank()) {
++            throw new IllegalArgumentException("Il nome non può essere vuoto");
++        }
++        if (lastName.isBlank()) {
++            throw new IllegalArgumentException("Il cognome non può essere vuoto");
++        }
++        if (birthDate.isAfter(LocalDate.now())) {
++            throw new IllegalArgumentException("La data di nascita non può essere futura");
++        }
++    }
++
++    // Getters
++
++    public T getId() {
++        return id;
++    }
++
++    public String getFirstName() {
++        return firstName;
++    }
++
++    public String getLastName() {
++        return lastName;
++    }
++
++    public String getFullName() {
++        return this.firstName + " " + this.lastName;
++    }
++
++    public LocalDate getBirthDate() {
++        return birthDate;
++    }
++
++    public LocalDate getCreatedAt() {
++        return createdAt;
++    }
++
++    public LocalDate getUpdatedAt() {
++        return updatedAt;
++    }
++
++    // Setters
++    public void setId(T id) {
++        this.id = id;
++    }
++
++    // Utilities
++
++    @Override
++    public int hashCode() {
++        return Objects.hash(getId());
++    }
++
++    @Override
++    public boolean equals(Object obj) {
++        if (this == obj) return true;
++        if (obj == null || getClass() != obj.getClass()) return false;
++        Person<?> other = (Person<?>) obj;
++        return Objects.equals(getId(), other.getId());
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/pharmacy/model/Dosage.java b/src/main/java/com/pianic/hospital/domains/pharmacy/model/Dosage.java
+new file mode 100644
+index 0000000..66bd9f2
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/pharmacy/model/Dosage.java
+@@ -0,0 +1,30 @@
++package com.pianic.hospital.domains.pharmacy.model;
++
++import com.pianic.hospital.domains.pharmacy.valueobject.DrugMisureUnit;
++
++/**
++ * Rappresenta un dosaggio di un farmaco all'interno del dominio ospedaliero.
++ * 
++ * Un dosaggio include la quantità del farmaco e l'unità di misura, ed è associato a prescrizioni mediche e terapie specifiche.
++ */
++public class Dosage {
++    private final double amount;
++    private final DrugMisureUnit unit;
++
++    // Costruct
++    
++    public Dosage(double amount, DrugMisureUnit unit) {
++        this.amount = amount;
++        this.unit = unit;
++    }
++
++    // Getters
++
++    public double getAmount() {
++        return amount;
++    }
++
++    public DrugMisureUnit getUnit() {
++        return unit;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/pharmacy/model/Drug.java b/src/main/java/com/pianic/hospital/domains/pharmacy/model/Drug.java
+new file mode 100644
+index 0000000..c73bdbc
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/pharmacy/model/Drug.java
+@@ -0,0 +1,87 @@
++package com.pianic.hospital.domains.pharmacy.model;
++
++import java.util.Objects;
++
++import com.pianic.hospital.domains.pharmacy.valueobject.DrugMisureUnit;
++import com.pianic.hospital.shared.ids.DrugId;
++
++/**
++ * Rappresenta un farmaco all'interno del dominio ospedaliero.
++ * 
++ * Un farmaco include dettagli come nome, descrizione, sostanza attiva e unità di misura.
++ * Può essere associato a prescrizioni mediche e terapie specifiche, e può essere gestito all'interno del sistema di farmacia dell'ospedale.
++ */
++public class Drug {
++
++    private final DrugId id;
++
++    private final String name;
++    private String description;
++
++    private final String activeSubstance;
++    private final DrugMisureUnit unit;
++
++    public Drug(String name, String description, String activeSubstance, DrugMisureUnit unit) {
++        validate(name, description, activeSubstance, unit);
++
++        this.name = name;
++        this.description = description;
++        this.activeSubstance = activeSubstance;
++        this.unit = unit;
++
++        this.id = new DrugId();
++    }
++
++    // Validazione dei dati
++    private void validate(String name, String description, String activeSubstance, DrugMisureUnit unit) {
++        Objects.requireNonNull(name, "Il nome del farmaco non e valido");
++        Objects.requireNonNull(description, "La descrizione del farmaco non e valida");
++        Objects.requireNonNull(activeSubstance, "La sostanza attiva del farmaco non e valida");
++        Objects.requireNonNull(unit, "L'unita di misura del farmaco non e valida");
++    }
++
++    // Getters
++
++    public DrugId getId() {
++        return id;
++    }
++
++    public String getName() {
++        return name;
++    }
++
++    public String getDescription() {
++        return description;
++    }
++
++    public String getActiveSubstance() {
++        return activeSubstance;
++    }
++
++    public DrugMisureUnit getUnit() {
++        return unit;
++    }
++
++    // Setter
++
++    public void setDescription(String description) {
++        Objects.requireNonNull(description, "La descrizione del farmaco non e valida");
++        
++        this.description = description;
++    }
++
++    // Override equals and hashCode based on id
++
++    @Override
++    public boolean equals(Object o) {
++        if (this == o) return true;
++        if (o == null || getClass() != o.getClass()) return false;
++        Drug drug = (Drug) o;
++        return id.equals(drug.id);
++    }
++
++    @Override
++    public int hashCode() {
++        return Objects.hash(id);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DosageMisure.java b/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DosageMisure.java
+new file mode 100644
+index 0000000..c1d673f
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DosageMisure.java
+@@ -0,0 +1,41 @@
++package com.pianic.hospital.domains.pharmacy.valueobject;
++
++public enum DosageMisure {
++    KILOGRAM("kg"),
++    GRAM("g"),
++    MILLIGRAM("mg"),
++
++    LITERS("l"),
++    DECILITERS("dl"),
++    CENTILITERS("cl"),
++    MILLILITER("ml"),
++
++    UNITS("units");
++
++    private final String unit;
++
++    DosageMisure(String unit) {
++        this.unit = unit;
++    }
++
++    public String getUnit() {
++        return unit;
++    }
++
++    /**
++     * Accetta un separatore e restituisce tutti le unità di misura come stringa.
++     * @param separator Accettati spazio ` `, virgola `,`, 
++     * @return String con tutte le unità di misura separate dal carattere specificato
++     */
++    public static String parteString(char separator) {
++        if (!" |,-:".contains(String.valueOf(separator))) {
++            throw new IllegalArgumentException("Separator must be a valid character (space, comma, dash, colon)");
++        }
++        StringBuilder sb = new StringBuilder();
++        for (DosageMisure dm : DosageMisure.values()) {
++            sb.append(dm.getUnit()).append(separator);
++        }
++        sb.setLength(sb.length() - 1); // Rimuove l'ultimo separatore
++        return sb.toString();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DrugMisureUnit.java b/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DrugMisureUnit.java
+new file mode 100644
+index 0000000..97063ca
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/pharmacy/valueobject/DrugMisureUnit.java
+@@ -0,0 +1,22 @@
++package com.pianic.hospital.domains.pharmacy.valueobject;
++
++public enum DrugMisureUnit {
++    GRAMS("grams"),
++    LITRES("litres"),
++    TABLETS("tablets"),
++    CAPSULES("capsules"),
++    MILLIGRAMS("milligrams"),
++    MICROGRAMS("micrograms"),
++    UNITS("units")
++    ;
++
++    private final String unit;
++
++    DrugMisureUnit(String unit) {
++        this.unit = unit;
++    }
++
++    public String getUnit() {
++        return unit;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/model/Administrative.java b/src/main/java/com/pianic/hospital/domains/staff/model/Administrative.java
+new file mode 100644
+index 0000000..00a61ca
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/model/Administrative.java
+@@ -0,0 +1,13 @@
++package com.pianic.hospital.domains.staff.model;
++
++import java.time.LocalDate;
++
++import com.pianic.hospital.domains.staff.valueobject.StaffRole;
++
++public non-sealed class Administrative extends StaffMember {
++    
++    public Administrative(String firstName, String lastName, LocalDate birthDate) {
++        super(firstName, lastName, birthDate, StaffRole.ADMINISTRATIVE);
++    }
++    
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/model/Doctor.java b/src/main/java/com/pianic/hospital/domains/staff/model/Doctor.java
+new file mode 100644
+index 0000000..909f62e
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/model/Doctor.java
+@@ -0,0 +1,35 @@
++package com.pianic.hospital.domains.staff.model;
++
++import java.util.Objects;
++
++import com.pianic.hospital.domains.staff.valueobject.DoctorSpecialization;
++import com.pianic.hospital.domains.staff.valueobject.StaffRole;
++
++import java.time.LocalDate;
++
++public non-sealed class Doctor extends StaffMember {
++
++    private DoctorSpecialization specialization;
++    
++    public Doctor(String firstName, String lastName, LocalDate birthDate, DoctorSpecialization specialization) {
++        super(firstName, lastName, birthDate, StaffRole.DOCTOR);
++        validate(specialization);
++        this.specialization = specialization;
++    }
++
++    // Validation
++    private void validate(DoctorSpecialization specialization) {
++        Objects.requireNonNull(specialization, "La specializzazione deve essere specificata");
++    }
++
++    // Getters
++    public DoctorSpecialization getSpecialization() {
++        return specialization;
++    }
++
++    // Setters
++    public void setSpecialization(DoctorSpecialization specialization) {
++        validate(specialization);
++        this.specialization = specialization;
++    }
++}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/model/HSWorker.java b/src/main/java/com/pianic/hospital/domains/staff/model/HSWorker.java
+new file mode 100644
+index 0000000..c203c93
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/model/HSWorker.java
+@@ -0,0 +1,13 @@
++package com.pianic.hospital.domains.staff.model;
++
++import java.time.LocalDate;
++
++import com.pianic.hospital.domains.staff.valueobject.StaffRole;
++
++public non-sealed class HSWorker extends StaffMember {
++    
++    public HSWorker(String firstName, String lastName, LocalDate birthDate) {
++        super(firstName, lastName, birthDate, StaffRole.HSWORKER);
++    }
++    
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/model/Nurse.java b/src/main/java/com/pianic/hospital/domains/staff/model/Nurse.java
+new file mode 100644
+index 0000000..e7c8d8a
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/model/Nurse.java
+@@ -0,0 +1,12 @@
++package com.pianic.hospital.domains.staff.model;
++
++import java.time.LocalDate;
++
++import com.pianic.hospital.domains.staff.valueobject.StaffRole;
++
++public non-sealed class Nurse extends StaffMember {
++    
++    public Nurse(String firstName, String lastName, LocalDate birthDate) {
++        super(firstName, lastName, birthDate, StaffRole.NURSE);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/model/StaffMember.java b/src/main/java/com/pianic/hospital/domains/staff/model/StaffMember.java
+new file mode 100644
+index 0000000..994a354
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/model/StaffMember.java
+@@ -0,0 +1,37 @@
++package com.pianic.hospital.domains.staff.model;
++
++import java.time.LocalDate;
++import java.util.Objects;
++
++import com.pianic.hospital.domains.persons.model.Person;
++import com.pianic.hospital.domains.staff.valueobject.StaffRole;
++import com.pianic.hospital.shared.ids.StaffMemberId;
++
++public sealed abstract class StaffMember extends Person<StaffMemberId> permits Doctor, Nurse, HSWorker, Administrative {
++
++    private final StaffRole role;
++
++    public StaffMember(String firstName, String lastName, LocalDate birthDate, StaffRole role) {
++        super(firstName, lastName, birthDate);
++
++        validate(role);
++
++        this.role = role;
++    }
++
++    // Validazione dei dati
++
++    /**
++     * Valida i dati del membro dello staff al momento della creazione.
++     * @param role non null, deve essere uno dei valori definiti in StaffRole
++     */
++    private void validate(StaffRole role) {
++        Objects.requireNonNull(role, "Il ruolo non può essere null");
++    }
++
++    // Getters
++    
++    public StaffRole getRole() {
++        return this.role;
++    }
++} 
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/valueobject/DoctorSpecialization.java b/src/main/java/com/pianic/hospital/domains/staff/valueobject/DoctorSpecialization.java
+new file mode 100644
+index 0000000..fe71440
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/valueobject/DoctorSpecialization.java
+@@ -0,0 +1,51 @@
++package com.pianic.hospital.domains.staff.valueobject;
++
++public enum DoctorSpecialization {
++    // Originali
++    CARDIOLOGY,
++    NEUROLOGY,
++    ORTHOPEDICS,
++    PEDIATRICS,
++    ODONTOLOGY,
++    DERMATOLOGY,
++    GENERAL_PRACTICE,
++
++    // Urgenze e Chirurgia
++    ANESTHESIOLOGY,
++    EMERGENCY_MEDICINE,
++    GENERAL_SURGERY,
++    NEUROSURGERY,
++    PLASTIC_SURGERY,
++    CARDIOTHORACIC_SURGERY,
++
++    // Medicina Interna e Specialistica
++    ENDOCRINOLOGY,
++    GASTROENTEROLOGY,
++    GERIATRICS,
++    HEMATOLOGY,
++    INFECTIOUS_DISEASES,
++    NEPHROLOGY,
++    ONCOLOGY,
++    PULMONOLOGY,
++    RHEUMATOLOGY,
++
++    // Diagnostica e Laboratorio
++    RADIOLOGY,
++    PATHOLOGY,
++    NUCLEAR_MEDICINE,
++
++    // Salute Mentale e Riabilitazione
++    PSYCHIATRY,
++    PHYSICAL_MEDICINE_REHABILITATION,
++
++    // Organi di Senso e Riproduzione
++    OPHTHALMOLOGY,
++    OTOLARYNGOLOGY, // Otorinolaringoiatria
++    OBSTETRICS_GYNECOLOGY,
++    UROLOGY,
++
++    // Altre Specializzazioni
++    IMMUNOLOGY_ALLERGY,
++    SPORTS_MEDICINE,
++    GENETICS
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/staff/valueobject/StaffRole.java b/src/main/java/com/pianic/hospital/domains/staff/valueobject/StaffRole.java
+new file mode 100644
+index 0000000..65f7080
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/staff/valueobject/StaffRole.java
+@@ -0,0 +1,8 @@
++package com.pianic.hospital.domains.staff.valueobject;
++
++public enum StaffRole {
++    DOCTOR,
++    NURSE,
++    HSWORKER,
++    ADMINISTRATIVE
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/therapy/model/DrugPrescriptionElement.java b/src/main/java/com/pianic/hospital/domains/therapy/model/DrugPrescriptionElement.java
+new file mode 100644
+index 0000000..b4e3a39
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/therapy/model/DrugPrescriptionElement.java
+@@ -0,0 +1,59 @@
++package com.pianic.hospital.domains.therapy.model;
++
++import java.util.Objects;
++
++import com.pianic.hospital.domains.pharmacy.model.Dosage;
++import com.pianic.hospital.domains.pharmacy.model.Drug;
++
++/**
++ * Rappresenta un elemento di prescrizione farmacologica all'interno del dominio
++ * ospedaliero.
++ * 
++ * Un elemento di prescrizione farmacologica rappresenta un singolo farmaco o
++ * trattamento specifico all'interno di una prescrizione medica. Può includere
++ * dettagli come dosaggio, frequenza e durata.
++ */
++public class DrugPrescriptionElement extends PrescriptionElement {
++    private final Drug drug; // Riferimento al farmaco specifico, se applicabile
++    private final Dosage dosage;
++    private final String frequency;
++    private final String duration;
++
++    public DrugPrescriptionElement(String name, Drug drug, double dosage, String frequency, String duration) {
++        super(name);
++        validate(drug, dosage, frequency, duration);
++        this.drug = drug;
++        this.dosage = new Dosage(dosage, drug.getUnit());
++        this.frequency = frequency;
++        this.duration = duration;
++    }
++
++    // Validation
++    private void validate(Drug drug, double dosage, String frequency, String duration) {
++        Objects.requireNonNull(drug, "Il farmaco non può essere null");
++        Objects.requireNonNull(frequency, "La frequenza non può essere null");
++        Objects.requireNonNull(duration, "La durata non può essere null");
++
++        if (dosage <= 0) {
++            throw new IllegalArgumentException("Il dosaggio deve essere maggiore di zero");
++        }
++    }
++
++    // Getters
++
++    public Drug getDrug() {
++        return drug;
++    }
++
++    public String getDuration() {
++        return duration;
++    }
++
++    public Dosage getDosage() {
++        return dosage;
++    }
++
++    public String getFrequency() {
++        return frequency;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/therapy/model/Prescription.java b/src/main/java/com/pianic/hospital/domains/therapy/model/Prescription.java
+new file mode 100644
+index 0000000..027147e
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/therapy/model/Prescription.java
+@@ -0,0 +1,55 @@
++package com.pianic.hospital.domains.therapy.model;
++
++import java.util.List;
++import java.util.ArrayList;
++import java.util.Objects;
++
++import com.pianic.hospital.domains.staff.model.Doctor;
++import com.pianic.hospital.domains.staff.model.Nurse;
++
++import java.time.LocalDateTime;
++
++/**
++ * Rappresenta una prescrizione medica all'interno del dominio ospedaliero.
++ * 
++ * Una prescrizione può:
++ * - essere associata a una terapia specifica
++ * - essere prescritta da un medico e somministrata da un infermiere
++ * - avere una validità temporale definita (data di prescrizione e data di scadenza)
++ */
++public record Prescription(
++        Doctor prescribedBy,
++        String description,
++
++        LocalDateTime prescribedAt,
++        LocalDateTime validUntil,
++
++        Nurse administeredBy,
++        LocalDateTime administeredAt,
++
++        List<PrescriptionElement> terapyElements) {
++
++    public Prescription(Doctor prescribedBy, String description, LocalDateTime validUntil) {
++        this(prescribedBy, description, LocalDateTime.now(), validUntil, null, null, new ArrayList<>());
++        validate(prescribedBy, description, validUntil);
++    }
++
++    /**
++     * Valida i parametri passati al costruttore.
++     * 
++     * @param prescribedBy Non può essere null e deve essere un'istanza valida di
++     *                     Doctor
++     * @param description  Non può essere null e deve essere una stringa non vuota
++     * @param validUntil   Non può essere null e deve essere una data futura
++     */
++    private void validate(Doctor prescribedBy, String description, LocalDateTime validUntil) {
++        Objects.requireNonNull(prescribedBy, "Passare un medico valido");
++        Objects.requireNonNull(description, "Passare una descrizione valida");
++        Objects.requireNonNull(validUntil, "Passare una data di validità valida");
++
++        if (validUntil.isBefore(LocalDateTime.now())) {
++            throw new IllegalArgumentException("La data di validità deve essere futura");
++        }
++    }
++
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/therapy/model/PrescriptionElement.java b/src/main/java/com/pianic/hospital/domains/therapy/model/PrescriptionElement.java
+new file mode 100644
+index 0000000..8424734
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/therapy/model/PrescriptionElement.java
+@@ -0,0 +1,20 @@
++package com.pianic.hospital.domains.therapy.model;
++
++/**
++ * Rappresenta un elemento di terapia all'interno del dominio ospedaliero.
++ * 
++ * Un elemento di terapia può:
++ * - rappresentare un singolo farmaco o trattamento all'interno di una prescrizione
++ * - includere dettagli come dosaggio, frequenza e durata
++ */
++public abstract class PrescriptionElement {
++    private final String medicationName;
++
++    public PrescriptionElement(String medicationName) {
++        this.medicationName = medicationName;
++    }
++
++    public String getMedicationName() {
++        return medicationName;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/therapy/model/Therapy.java b/src/main/java/com/pianic/hospital/domains/therapy/model/Therapy.java
+new file mode 100644
+index 0000000..6ce9d08
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/therapy/model/Therapy.java
+@@ -0,0 +1,50 @@
++package com.pianic.hospital.domains.therapy.model;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import com.pianic.hospital.domains.staff.model.Doctor;
++
++import java.time.LocalDateTime;
++
++/**
++ * Rappresenta una terapia medica all'interno del dominio ospedaliero.
++ * 
++ * Una terapia può:
++ * - includere più prescrizioni mediche
++ * - essere associata a diagnosi e anamnesi del paziente
++ * - essere parte integrante del percorso di cura del paziente
++ */
++public class Therapy {
++    private final List<Prescription> prescriptions= new ArrayList<>(); // Prescrizioni mediche associate alla terapia
++    private final List<String> diagnosis= new ArrayList<>(); // Diagnosi associate alla terapia
++    private final List<String> medicalHistories= new ArrayList<>(); // Anamnesi del paziente
++
++    private final String createdAt = LocalDateTime.now().toString();
++    private final Doctor createdBy;
++
++    public Therapy(Doctor createdBy) {
++        this.createdBy = createdBy;
++    }
++
++    // Getters
++    public List<Prescription> getPrescriptions() {
++        return List.copyOf(prescriptions);
++    }
++
++    public List<String> getDiagnosis() {
++        return List.copyOf(diagnosis);
++    }
++
++    public List<String> getMedicalHistories() {
++        return List.copyOf(medicalHistories);
++    }
++
++    public String getCreatedAt() {
++        return createdAt;
++    }
++
++    public Doctor getCreatedBy() {
++        return createdBy;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/wards/model/Bed.java b/src/main/java/com/pianic/hospital/domains/wards/model/Bed.java
+new file mode 100644
+index 0000000..109d729
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/wards/model/Bed.java
+@@ -0,0 +1,41 @@
++package com.pianic.hospital.domains.wards.model;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++
++/**
++ * Rappresenta un letto in un reparto dell'ospedale.
++ * 
++ * Ogni letto ha un numero identificativo e uno stato di occupazione.
++ */
++public class Bed {
++    private final int bedNumber;
++
++    private boolean occupied;
++
++    // Constructor
++
++    public Bed(int bedNumber) {
++        this.bedNumber = bedNumber;
++        this.occupied = false;
++    }
++
++    // Getters
++    
++    public int getBedNumber() {
++        return bedNumber;
++    }
++
++    public boolean isOccupied() {
++        return occupied;
++    }
++
++    // Setter
++
++    public void occupy(Patient patient) {
++        this.occupied = true;
++    }
++
++    public void release() {
++        this.occupied = false;
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/domains/wards/model/BedAssignment.java b/src/main/java/com/pianic/hospital/domains/wards/model/BedAssignment.java
+new file mode 100644
+index 0000000..23e3b91
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/wards/model/BedAssignment.java
+@@ -0,0 +1,19 @@
++package com.pianic.hospital.domains.wards.model;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++
++public record BedAssignment(Bed bed, Patient patient) {
++
++    public BedAssignment(Bed bed, Patient patient) {
++        this.bed = bed;
++        this.patient = patient;
++    }
++
++    public Bed getBed() {
++        return bed;
++    }
++
++    public Patient getPatient() {
++        return patient;
++    }
++}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/domains/wards/model/Ward.java b/src/main/java/com/pianic/hospital/domains/wards/model/Ward.java
+new file mode 100644
+index 0000000..354da03
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/domains/wards/model/Ward.java
+@@ -0,0 +1,85 @@
++package com.pianic.hospital.domains.wards.model;
++
++import java.util.List;
++import java.util.Objects;
++
++import com.pianic.hospital.domains.staff.model.StaffMember;
++
++import java.util.ArrayList;
++
++public class Ward {
++    private final String name;
++
++    private final List<Bed> beds = new ArrayList<>();
++
++    private final List<StaffMember> assignedStaffMembers = new ArrayList<>();
++
++    // Constructor
++
++    public Ward(String name) {
++        this.name = name;
++    }
++
++    // Getters
++
++    public String getName() {
++        return name;
++    }
++
++    public List<Bed> getBeds() {
++        return List.copyOf(beds);
++    }
++
++    public List<StaffMember> getAssignedStaffMembers() {
++        return List.copyOf(assignedStaffMembers);
++    }
++
++    // Setters
++    public void addBed() {
++        beds.add(new Bed(beds.size() + 1));
++    }
++
++    /**
++     * Aggiunge un numero specificato di letti al reparto.
++     * 
++     * @param numberOfBeds il numero di letti da aggiungere
++     */
++    public void addAllBeds(int numberOfBeds) {
++        for (int i = 0; i < numberOfBeds; i++) {
++            addBed();
++        }
++    }
++
++    public void removeBed(Bed bed) {
++        beds.remove(bed);
++    }
++
++    public void addStaffMember(StaffMember staffMember) {
++        assignedStaffMembers.add(staffMember);
++    }
++
++    public void removeStaffMember(StaffMember staffMember) {
++        assignedStaffMembers.remove(staffMember);
++    }
++
++    // Utilities
++
++    public boolean hasAvailableBed(Bed bed) {
++        return beds.contains(bed) && !bed.isOccupied();
++    }
++
++    @Override
++    public boolean equals(Object obj) {
++        if (this == obj)
++            return true;
++        if (obj == null || getClass() != obj.getClass())
++            return false;
++        Ward other = (Ward) obj;
++        return Objects.equals(name, other.name);
++    }
++
++    @Override
++    public int hashCode() {
++        return Objects.hash(name);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/infrastructure/collections/appointments/AppointmentIndex.java b/src/main/java/com/pianic/hospital/infrastructure/collections/appointments/AppointmentIndex.java
+new file mode 100644
+index 0000000..e7f08f4
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/infrastructure/collections/appointments/AppointmentIndex.java
+@@ -0,0 +1,75 @@
++package com.pianic.hospital.infrastructure.collections.appointments;
++
++import java.util.Objects;
++
++import com.pianic.hospital.domains.appointments.model.Appointment;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Rappresenta una collezione di appuntamenti all'interno dell'ospedale.
++ */
++public class AppointmentIndex {
++    private final List<Appointment> appointments;
++
++    public AppointmentIndex() {
++        this.appointments = new ArrayList<Appointment>();
++    }
++
++    // Validations
++
++    /**
++     * Valida un appuntamento prima di aggiungerlo alla collezione.
++     * @param appointment non null
++     */
++    private void validate(Appointment appointment) {
++        Objects.requireNonNull(appointment, "L'appuntamento non può essere null");
++    }
++
++    // Getters
++
++    public List<Appointment> getAppointments() {
++        return List.copyOf(appointments);
++    }
++
++    // Utilities
++
++    public void addAppointment(Appointment appointment) {
++        validate(appointment);
++        this.appointments.add(appointment);
++    }
++
++    // Research
++
++    /**
++     * Trova tutti gli appuntamenti associati a un paziente specifico.
++     * @param patientId non null, deve essere un ID valido di un paziente
++     * @return lista di appuntamenti associati al paziente, può essere vuota se non ci sono appuntamenti
++     */
++    public List<Appointment> findByPatientId(String patientId) {
++        List<Appointment> result = new ArrayList<Appointment>();
++        for (Appointment appointment : appointments) {
++            if (appointment.getPatientId().equals(patientId)) {
++                result.add(appointment);
++            }
++        }
++        return result;
++    }
++
++    /**
++     * Trova tutti gli appuntamenti associati a un professionista sanitario specifico.
++     * @param healthcareProfessionalId non null, deve essere un ID valido di un membro dello staff sanitario
++     * @return lista di appuntamenti associati al professionista sanitario, può essere vuota se non ci sono appuntamenti
++     */
++    public List<Appointment> findByHealthcareProfessionalId(String healthcareProfessionalId) {
++        List<Appointment> result = new ArrayList<Appointment>();
++        for (Appointment appointment : appointments) {
++            if (appointment.getHealthcareProfessional().getId().equals(healthcareProfessionalId)) {
++                result.add(appointment);
++            }
++        }
++        return result;
++    }
++
++}
+diff --git a/src/main/java/com/pianic/hospital/infrastructure/collections/patients/PatienIndex.java b/src/main/java/com/pianic/hospital/infrastructure/collections/patients/PatienIndex.java
+new file mode 100644
+index 0000000..a2e3f04
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/infrastructure/collections/patients/PatienIndex.java
+@@ -0,0 +1,9 @@
++package com.pianic.hospital.infrastructure.collections.patients;
++
++import java.util.List;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++
++public class PatienIndex {
++    private final List<Patient> patients;
++}
+diff --git a/src/main/java/com/pianic/hospital/infrastructure/collections/staff/ActiveStaffRegistry.java b/src/main/java/com/pianic/hospital/infrastructure/collections/staff/ActiveStaffRegistry.java
+new file mode 100644
+index 0000000..50a335a
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/infrastructure/collections/staff/ActiveStaffRegistry.java
+@@ -0,0 +1,81 @@
++package com.pianic.hospital.infrastructure.collections.staff;
++
++import java.util.concurrent.ConcurrentHashMap;
++
++import com.pianic.hospital.domains.staff.model.Doctor;
++import com.pianic.hospital.domains.staff.model.Nurse;
++import com.pianic.hospital.domains.staff.model.HSWorker;
++import com.pianic.hospital.domains.staff.model.StaffMember;
++
++import com.pianic.hospital.shared.ids.StaffMemberId;
++
++/**
++ * Registry per tenere traccia dei membri dello staff attivi all'interno dell'ospedale.
++ * 
++ * Un membro dello staff è considerato attivo se è presente in questo registro. Questo può essere utilizzato per:
++ * - monitorare chi è attualmente in servizio
++ */
++public class ActiveStaffRegistry {
++    private final ConcurrentHashMap<StaffMember, Boolean> activeStaff;
++
++    // Constructor
++
++    public ActiveStaffRegistry() {
++        this.activeStaff = new ConcurrentHashMap<>();
++    }
++
++    // Validations
++
++    // Getters
++
++    public ConcurrentHashMap<StaffMember, Boolean> getActiveStaff() {
++        return new ConcurrentHashMap<>(activeStaff);
++    }
++
++    public int getActiveStaffCount() {
++        return activeStaff.size();
++    }
++
++    public int getActiveDoctorCount() {
++        return (int) activeStaff.keySet().stream()
++                .filter(staffMember -> staffMember instanceof Doctor)
++                .count();
++    }
++
++    public int getActiveNurseCount() {
++        return (int) activeStaff.keySet().stream()
++                .filter(staffMember -> staffMember instanceof Nurse)
++                .count();
++    }
++
++    public int getActiveHSWorkerCount() {
++        return (int) activeStaff.keySet().stream()
++                .filter(staffMember -> staffMember instanceof HSWorker)
++                .count();
++    }
++
++    // Setter
++
++    public void checkIn(StaffMember staffMember) {
++        activeStaff.put(staffMember, Boolean.TRUE);
++    }
++
++    public void checkOut(StaffMember staffMember) {
++        activeStaff.remove(staffMember);
++    }
++
++    // Utilities
++
++    public boolean isActive(StaffMember staffMember) {
++        return activeStaff.containsKey(staffMember);
++    }
++
++    // Research
++
++    public StaffMember findStaffMemberById(StaffMemberId staffId) {
++        return activeStaff.keySet().stream()
++                .filter(s -> s.getId().equals(staffId))
++                .findFirst()
++                .orElse(null);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/infrastructure/collections/triage/TriagePriorityQueue.java b/src/main/java/com/pianic/hospital/infrastructure/collections/triage/TriagePriorityQueue.java
+new file mode 100644
+index 0000000..3bf983c
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/infrastructure/collections/triage/TriagePriorityQueue.java
+@@ -0,0 +1,57 @@
++package com.pianic.hospital.infrastructure.collections.triage;
++
++import java.util.PriorityQueue;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++
++/**
++ * Una coda di priorità per i pazienti basata sui livelli di triage.
++ * 
++ * I pazienti con livelli di triage più alti (es. RED) avranno priorità maggiore rispetto a quelli con livelli più bassi (es. GREEN).
++ * In caso di parità di livello di triage, si può utilizzare la data di nascita per stabilire la priorità (i pazienti più anziani hanno priorità maggiore).    
++ */
++public class TriagePriorityQueue {
++    private final PriorityQueue<Patient> queue;
++
++    public TriagePriorityQueue() {
++        this.queue = new PriorityQueue<>((p1, p2) -> {
++            int levelComparison = comparePatientsByTriageLevel(p1, p2);
++            return levelComparison;
++        });
++    }
++
++    // Comparators
++
++    /**
++     * Compares two patients based on their triage level priority.
++     * @param p1 patient 1
++     * @param p2 patient 2
++     * @return negative if p1 has higher priority, positive if p2 has higher priority, zero if equal
++     */
++    private int comparePatientsByTriageLevel(Patient p1, Patient p2) {
++        int comparison = Integer.compare(p1.getTriageLevel().getPriority(), p2.getTriageLevel().getPriority());
++        if (comparison != 0) {
++            return comparison;
++        }
++        return p1.getBirthDate().compareTo(p2.getBirthDate());
++    }
++
++    // Methods to manage the queue
++
++    public void enqueue(Patient patient) {
++        queue.offer(patient);
++    }
++
++    public Patient next() {
++        return queue.poll();
++    }
++
++    public int size() {
++        return queue.size();
++    }
++
++    public boolean contains(Patient patient) {
++        return queue.contains(patient);
++    }
++
++}
+diff --git a/src/main/java/com/pianic/hospital/infrastructure/collections/wards/WardOccupancyRegistry.java b/src/main/java/com/pianic/hospital/infrastructure/collections/wards/WardOccupancyRegistry.java
+new file mode 100644
+index 0000000..abd2b75
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/infrastructure/collections/wards/WardOccupancyRegistry.java
+@@ -0,0 +1,82 @@
++package com.pianic.hospital.infrastructure.collections.wards;
++
++import java.util.HashMap;
++import java.util.Map;
++
++import com.pianic.hospital.domains.patients.model.Patient;
++import com.pianic.hospital.domains.wards.model.Bed;
++
++/**
++ * Registry per tenere traccia dell'occupazione dei letti in un reparto di un ospedale.
++ */
++public class WardOccupancyRegistry {
++    private final Map<Patient, Bed> wardOccupancy;
++
++    public WardOccupancyRegistry() {
++        this.wardOccupancy = new HashMap<>();
++    }
++
++    // Getters
++
++    public Map<Patient, Bed> getWardOccupancy() {
++        return Map.copyOf(wardOccupancy);
++    }
++
++    // Methods
++
++    /**
++     * Assegna un paziente a un letto nel registro di occupazione dei letti.
++     * @param patient
++     * @param bed
++     */
++    public void assignPatient(Patient patient, Bed bed) {
++        if (wardOccupancy.containsKey(patient)) {
++            throw new IllegalArgumentException("Il paziente è già assegnato a un letto.");
++        }
++
++        if (wardOccupancy.containsValue(bed)) {
++            throw new IllegalArgumentException("Il letto è già occupato da un altro paziente.");
++        }
++
++        bed.occupy(patient);
++
++        wardOccupancy.put(patient, bed);
++    }
++
++    /**
++     * Cambia il letto assegnato a un paziente nel registro di occupazione dei letti.
++     * @param patient
++     * @param newBed
++     */
++    public void changePatientBed(Patient patient, Bed newBed) {
++        if (!wardOccupancy.containsKey(patient)) {
++            throw new IllegalArgumentException("Il paziente non è assegnato a nessun letto.");
++        }
++
++        if (wardOccupancy.containsValue(newBed)) {
++            throw new IllegalArgumentException("Il nuovo letto è già occupato da un altro paziente.");
++        }
++
++        Bed currentBed = wardOccupancy.get(patient);
++        currentBed.release();
++
++        newBed.occupy(patient);
++
++        wardOccupancy.put(patient, newBed);
++    }
++
++    /**
++     * Rilascia un paziente dal registro di occupazione dei letti.
++     * @param patient
++     */
++    public void releasePatient(Patient patient) {
++        if (!wardOccupancy.containsKey(patient)) {
++            throw new IllegalArgumentException("Il paziente non è assegnato a nessun letto.");
++        }
++        
++        Bed bed = wardOccupancy.get(patient);
++        bed.release();
++
++        wardOccupancy.remove(patient);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/AppointmentId.java b/src/main/java/com/pianic/hospital/shared/ids/AppointmentId.java
+new file mode 100644
+index 0000000..46cab0d
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/AppointmentId.java
+@@ -0,0 +1,7 @@
++package com.pianic.hospital.shared.ids;
++
++public class AppointmentId extends Id {
++    public AppointmentId() {
++        super();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/DrugId.java b/src/main/java/com/pianic/hospital/shared/ids/DrugId.java
+new file mode 100644
+index 0000000..6c70ece
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/DrugId.java
+@@ -0,0 +1,7 @@
++package com.pianic.hospital.shared.ids;
++
++public class DrugId extends Id {
++    public DrugId() {
++        super();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/Id.java b/src/main/java/com/pianic/hospital/shared/ids/Id.java
+new file mode 100644
+index 0000000..1ace352
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/Id.java
+@@ -0,0 +1,33 @@
++package com.pianic.hospital.shared.ids;
++
++import java.util.UUID;
++
++public abstract class Id {
++    
++    private final UUID id;
++
++    public Id() {
++        this.id = UUID.randomUUID();
++    }
++    
++    public UUID getId() {
++        return id;
++    }
++
++    public boolean isEmpty() {
++        return this.getId() == null;
++    }
++
++    @Override
++    public int hashCode() {
++        return id.hashCode();
++    }
++
++    @Override
++    public boolean equals(Object obj) {
++        if (this == obj) return true;
++        if (obj == null || getClass() != obj.getClass()) return false;
++        Id other = (Id) obj;
++        return id.equals(other.id);
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/PatientId.java b/src/main/java/com/pianic/hospital/shared/ids/PatientId.java
+new file mode 100644
+index 0000000..58acdf4
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/PatientId.java
+@@ -0,0 +1,7 @@
++package com.pianic.hospital.shared.ids;
++
++public class PatientId extends Id {
++    public PatientId() {
++        super();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/StaffMemberId.java b/src/main/java/com/pianic/hospital/shared/ids/StaffMemberId.java
+new file mode 100644
+index 0000000..129abf6
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/StaffMemberId.java
+@@ -0,0 +1,8 @@
++package com.pianic.hospital.shared.ids;
++
++
++public class StaffMemberId extends Id {
++    public StaffMemberId() {
++        super();
++    }
++}
+\ No newline at end of file
+diff --git a/src/main/java/com/pianic/hospital/shared/ids/WardId.java b/src/main/java/com/pianic/hospital/shared/ids/WardId.java
+new file mode 100644
+index 0000000..70e8161
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/ids/WardId.java
+@@ -0,0 +1,7 @@
++package com.pianic.hospital.shared.ids;
++
++public class WardId extends Id {
++    public WardId() {
++        super();
++    }
++}
+diff --git a/src/main/java/com/pianic/hospital/shared/statuscodes/StatusCode.java b/src/main/java/com/pianic/hospital/shared/statuscodes/StatusCode.java
+new file mode 100644
+index 0000000..13b6302
+--- /dev/null
++++ b/src/main/java/com/pianic/hospital/shared/statuscodes/StatusCode.java
+@@ -0,0 +1,25 @@
++package com.pianic.hospital.shared.statuscodes;
++
++public enum StatusCode {
++    // Successo
++    SUCCESS(200, "Operazione completata con successo"),
++    
++    // Staff
++    STAFF_MEMBER_NOT_FOUND(404, "Membro dello staff non trovato");
++
++    private final int code;
++    private final String message;
++
++    StatusCode(int code, String message) {
++        this.code = code;
++        this.message = message;
++    }
++
++    public int getCode() {
++        return code;
++    }
++
++    public String getMessage() {
++        return message;
++    }
++}
+diff --git a/status.git.txt b/status.git.txt
+new file mode 100644
+index 0000000..12bbbeb
+--- /dev/null
++++ b/status.git.txt
+@@ -0,0 +1,13 @@
++On branch main
++Your branch is based on 'origin/main', but the upstream is gone.
++  (use "git branch --unset-upstream" to fixup)
++
++Untracked files:
++  (use "git add <file>..." to include in what will be committed)
++	src/main/java/com/pianic/hospital/application/
++	src/main/java/com/pianic/hospital/domains/
++	src/main/java/com/pianic/hospital/infrastructure/
++	src/main/java/com/pianic/hospital/shared/
++	status.git.txt
++
++nothing added to commit but untracked files present (use "git add" to track)
